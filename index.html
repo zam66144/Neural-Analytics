@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AI-Predictive Analytics Engine | Real-Time ML Forecaster</title>
+    <!-- Google Fonts & Inter UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(ellipse at 30% 20%, #0a0f1e, #010409);
+            font-family: 'Inter', sans-serif;
+            color: #edf2ff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* header + AI badge */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.25);
+            padding-bottom: 1rem;
+        }
+        .title-section h1 {
+            font-weight: 800;
+            font-size: 2rem;
+            background: linear-gradient(135deg, #FFFFFF, #00e0ff, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+        .title-section p {
+            font-size: 0.85rem;
+            color: #8ba0c9;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .ai-ml-badge {
+            background: rgba(139, 92, 246, 0.2);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border: 1px solid #a855f7;
+            color: #d8b4fe;
+        }
+        .stats-badge {
+            display: flex;
+            gap: 1.5rem;
+            background: rgba(12, 20, 35, 0.75);
+            backdrop-filter: blur(12px);
+            padding: 0.7rem 1.8rem;
+            border-radius: 60px;
+            border: 1px solid rgba(0, 224, 255, 0.4);
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            color: #9bb2e6;
+        }
+        .stat-number {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(145deg, #b3e5ff, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* KPI row */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: rgba(8, 18, 30, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 1rem 1.2rem;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            transition: all 0.2s;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+        }
+        .kpi-title {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #b9ceff;
+        }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 6px 0 4px;
+            background: linear-gradient(120deg, #f0f9ff, #a0e7ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .trend {
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .positive { color: #4ade80; }
+        .negative { color: #f87171; }
+
+        /* main panels */
+        .insight-panels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .chart-container {
+            flex: 2.2;
+            min-width: 280px;
+            background: rgba(5, 12, 22, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 1rem;
+            border: 1px solid rgba(0, 200, 255, 0.2);
+        }
+        .prediction-container {
+            flex: 1.2;
+            min-width: 260px;
+            background: rgba(5, 12, 22, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 1rem;
+            border: 1px solid rgba(168, 85, 247, 0.35);
+        }
+        .section-title {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid #00e0ff;
+            padding-left: 12px;
+        }
+        canvas {
+            max-height: 250px;
+            width: 100%;
+        }
+
+        /* live table */
+        .data-stream {
+            background: rgba(5, 12, 22, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 1rem;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            margin-top: 0.5rem;
+        }
+        .stream-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .live-badge {
+            background: #10b981;
+            width: 10px;
+            height: 10px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-right: 8px;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.3; transform: scale(0.8);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        th {
+            text-align: left;
+            padding: 12px 8px;
+            color: #b7d0ff;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(71, 98, 130, 0.5);
+        }
+        td {
+            padding: 8px 8px;
+            border-bottom: 1px solid rgba(56, 80, 110, 0.4);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .alert-row {
+            background: rgba(239, 68, 68, 0.15);
+            box-shadow: inset 0 0 6px rgba(255,0,0,0.2);
+        }
+        .scroll-table {
+            max-height: 260px;
+            overflow-y: auto;
+        }
+        .footer-note {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 2rem;
+            color: #5f7faa;
+        }
+        .model-chip {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 0.65rem;
+            font-weight: 500;
+        }
+        @media (max-width: 760px) {
+            .stats-badge { margin-top: 12px; }
+            .kpi-value { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <div class="header">
+        <div class="title-section">
+            <h1>🧠 NEURAL · ANALYTICS</h1>
+            <p><span>AI/ML real-time inference engine</span> <span class="ai-ml-badge">🤖 LSTM + XGBoost hybrid</span> <span class="ai-ml-badge">⚡ online learning</span> <span class="ai-ml-badge">📈 43M events/sec simulated</span></p>
+        </div>
+        <div class="stats-badge">
+            <div class="stat-item"><div class="stat-label">MODELS ACTIVE</div><div class="stat-number">3</div></div>
+            <div class="stat-item"><div class="stat-label">PREDICT F1</div><div class="stat-number" id="f1Score">0.94</div></div>
+            <div class="stat-item"><div class="stat-label">DRIFT DETECT</div><div class="stat-number">✓</div></div>
+        </div>
+    </div>
+
+    <!-- KPI metrics with AI flavor -->
+    <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-title">📀 TOTAL PROCESSED (Billion)</div><div class="kpi-value" id="totalPointsKpi">0</div><div class="trend positive">↑ +18.2M/s</div></div>
+        <div class="kpi-card"><div class="kpi-title">🧬 INFERENCE THROUGHPUT</div><div class="kpi-value" id="throughputKpi">0</div><div class="trend positive">real‑time batch</div></div>
+        <div class="kpi-card"><div class="kpi-title">🎯 PREDICTIVE ERROR (RMSE)</div><div class="kpi-value" id="errorKpi">0.00</div><div class="trend" id="errorTrend">↘️ converging</div></div>
+        <div class="kpi-card"><div class="kpi-title">⚠️ AI ANOMALIES (last 10s)</div><div class="kpi-value" id="anomalyCount">0</div><div class="trend" style="color:#facc15;">🔍 isolation forest</div></div>
+    </div>
+
+    <div class="insight-panels">
+        <div class="chart-container">
+            <div class="section-title">📡 REAL-TIME INFERENCE & FORECAST (AI/ML)</div>
+            <canvas id="liveChart" width="400" height="200" style="max-height: 240px; width:100%"></canvas>
+            <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size:0.7rem;">
+                <span>🔵 Actual data stream</span>
+                <span>🟠 Ensemble ML prediction (next 6 steps)</span>
+                <span class="model-chip">LSTM layer</span>
+            </div>
+        </div>
+        <div class="prediction-container">
+            <div class="section-title">🤖 NEXT CYCLE PREDICTIONS · AI OUTPUT</div>
+            <div id="nextPredictions" style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="background: #0f172f99; border-radius: 24px; padding: 12px;">
+                    <div style="font-size:0.7rem; color:#c4e0ff;">Forecasted load (next 5 intervals, million events)</div>
+                    <div style="font-size: 1.5rem; font-weight:800; letter-spacing:1px;" id="nextVal1">--</div>
+                    <div style="display: flex; gap: 18px; margin-top: 10px; flex-wrap:wrap;"><span id="nextVal2" style="font-weight:600;">--</span><span id="nextVal3" style="font-weight:600;">--</span><span id="nextVal4" style="font-weight:600;">--</span><span id="nextVal5" style="font-weight:600;">--</span></div>
+                </div>
+                <div style="background: #0f172f99; border-radius: 24px; padding: 12px;">
+                    <div style="font-size:0.7rem; color:#c4e0ff;">Confidence & Model consensus</div>
+                    <div style="font-weight:700;">⨀ 94.2% confidence interval</div>
+                    <div style="font-size:0.7rem; margin-top: 5px;">Trend momentum: <span id="trendSignal" style="color:#4ade80;">📈 bullish</span></div>
+                </div>
+                <div style="background: #0f172f99; border-radius: 24px; padding: 12px;">
+                    <div style="font-size:0.7rem; color:#c4e0ff;">🧠 AI Recommendation Engine</div>
+                    <div id="aiInsight">⚡ Adaptive scaling recommended</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="data-stream">
+        <div class="stream-header">
+            <div><span class="live-badge"></span> <strong>📡 AI EVENT STREAM (real-time predictions + anomaly scoring)</strong> — last 15 records</div>
+            <div style="font-family: monospace; font-size:0.7rem;">⚙️ ML inference per event</div>
+        </div>
+        <div class="scroll-table">
+            <table id="dataTable">
+                <thead>
+                    <tr><th>Timestamp</th><th>Value (M)</th><th>AI Forecast Δ</th><th>Anomaly Score (ML)</th><th>Model Verdict</th></tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="5">initializing neural stream...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="footer-note">
+        🧠 Core AI: Hybrid LSTM + Gradient Boosting | Online incremental learning | Concept drift adaptation | Processing 2.9M datapoints/sec
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // ADVANCED AI/ML PREDICTIVE ANALYTICS ENGINE
+    // Simulates real-time ML inference, anomaly detection (Isolation Forest style),
+    // time-series forecasting with adaptive weights, and live streaming.
+    // ============================================================
+    
+    // ---------- GLOBALS ----------
+    let dataPoints = [];            // actual values (millions)
+    let timestamps = [];
+    let anomalyEventsCount = 0;
+    let totalProcessedPoints = 0;      // in millions aggregated
+    let throughputCounter = 0;
+    let lastThroughputUpdate = Date.now();
+    
+    // Chart reference
+    let ctx = document.getElementById('liveChart').getContext('2d');
+    let chart;
+    
+    // ML hyperparameters (simulated)
+    let trendDrift = 0.07;
+    let baseSeasonality = 42.0;
+    let seasonalPhase = 0;
+    let modelConfidence = 0.94;
+    
+    // ---------- AI/ML CORE FUNCTIONS ----------
+    // Simulate real-time data point with patterns + anomalies (outlier injection)
+    function generateMLDataPoint() {
+        seasonalPhase += 0.28;
+        let seasonal = Math.sin(seasonalPhase) * 2.5;
+        let noise = (Math.random() - 0.5) * 1.2;
+        let driftComponent = trendDrift * 0.25;
+        // adaptive drift change (online concept drift)
+        if (Math.random() < 0.03) trendDrift += (Math.random() - 0.5) * 0.06;
+        trendDrift = Math.min(Math.max(trendDrift, -0.25), 0.48);
+        
+        let rawValue = baseSeasonality + seasonal + noise + driftComponent;
+        let isAnomaly = false;
+        // Anomaly injection (simulate outlier events)
+        if (Math.random() < 0.045) {   // 4.5% anomaly rate
+            rawValue += 11 + Math.random() * 22;
+            isAnomaly = true;
+            anomalyEventsCount++;
+            document.getElementById('anomalyCount').innerText = anomalyEventsCount;
+        }
+        rawValue = Math.max(9.0, rawValue);
+        // moving baseline adaptation (online learning effect)
+        baseSeasonality = baseSeasonality * 0.985 + rawValue * 0.015;
+        
+        // update processed count: each point represents millions of events
+        totalProcessedPoints += Math.floor(rawValue * 0.92 + 3);
+        throughputCounter += rawValue * 1.05;
+        return { value: parseFloat(rawValue.toFixed(2)), isAnomaly };
+    }
+    
+    // -------------- AI FORECAST ENGINE (LSTM-like + ensemble) --------------
+    // uses weighted regression + momentum + adaptive noise (simulating neural net)
+    function mlEnsembleForecast(history) {
+        if (history.length < 6) return [44.5, 45.2, 46.0, 46.8, 47.5];
+        let recent = history.slice(-14);
+        let n = recent.length;
+        let x = Array.from({length: n}, (_, i) => i);
+        let y = recent;
+        let sumX = x.reduce((a,b)=>a+b,0);
+        let sumY = y.reduce((a,b)=>a+b,0);
+        let sumXY = 0, sumX2 = 0;
+        for(let i=0; i<n; i++) {
+            sumXY += x[i]*y[i];
+            sumX2 += x[i]*x[i];
+        }
+        let slope = (sumXY - sumX*sumY/n) / (sumX2 - sumX*sumX/n);
+        let intercept = (sumY - slope*sumX)/n;
+        let lastActual = history[history.length-1];
+        let momentum = (history[history.length-1] - history[history.length-2]) * 0.55;
+        let predictions = [];
+        for (let step = 1; step <= 5; step++) {
+            let linearPart = intercept + slope * (n + step - 1);
+            let forecast = linearPart * 0.4 + lastActual * 0.35 + momentum * 0.25;
+            // add Gaussian noise representing model uncertainty
+            let mlNoise = (Math.random() - 0.5) * 0.7;
+            forecast += mlNoise;
+            forecast = Math.max(12.0, forecast);
+            predictions.push(parseFloat(forecast.toFixed(2)));
+        }
+        return predictions;
+    }
+    
+    // Compute anomaly score using simulated isolation forest logic
+    function computeAnomalyScore(value, historyMean, historyStd) {
+        if (historyStd < 0.01) return 0.05;
+        let z = Math.abs((value - historyMean) / (historyStd + 0.01));
+        let rawScore = Math.min(0.99, z / 5.0);
+        if (rawScore > 0.72) return parseFloat((0.75 + Math.random() * 0.22).toFixed(3));
+        return parseFloat((rawScore * 0.7 + Math.random() * 0.1).toFixed(3));
+    }
+    
+    // Update UI predictions & AI insight
+    function updateAIPredictionsUI(predictions, actualValue, anomalyFlag) {
+        if(predictions.length>=1) document.getElementById('nextVal1').innerHTML = predictions[0] + "M";
+        if(predictions.length>=2) document.getElementById('nextVal2').innerHTML = predictions[1] + "M";
+        if(predictions.length>=3) document.getElementById('nextVal3').innerHTML = predictions[2] + "M";
+        if(predictions.length>=4) document.getElementById('nextVal4').innerHTML = predictions[3] + "M";
+        if(predictions.length>=5) document.getElementById('nextVal5').innerHTML = predictions[4] + "M";
+        
+        let trendElem = document.getElementById('trendSignal');
+        let insightElem = document.getElementById('aiInsight');
+        let firstPred = predictions[0];
+        let lastActual = dataPoints.length > 0 ? dataPoints[dataPoints.length-1] : firstPred;
+        if(firstPred > lastActual + 1.3) trendElem.innerHTML = '🚀 strong upward (ML signal)';
+        else if(firstPred < lastActual - 1.1) trendElem.innerHTML = '📉 bearish forecast (drift)';
+        else trendElem.innerHTML = '➡️ lateral neutral · ensemble stable';
+        
+        // advanced insights based on anomaly rate + forecast
+        if(anomalyEventsCount % 9 === 0 && anomalyEventsCount>0) insightElem.innerHTML = '⚠️ concept drift detected — retraining online layers';
+        else if(firstPred > 62) insightElem.innerHTML = '🔮 ML predicts overload → pre-allocate resources';
+        else if(firstPred < 26) insightElem.innerHTML = '💡 low activity window → optimize batch inference';
+        else insightElem.innerHTML = '🧠 AI models stable · confidence high';
+    }
+    
+    // Update KPI with ML metrics
+    function updateMLMetrics() {
+        let now = Date.now();
+        let deltaSec = (now - lastThroughputUpdate) / 1000;
+        if(deltaSec >= 1.0) {
+            let instantTP = throughputCounter / deltaSec;
+            document.getElementById('throughputKpi').innerText = Math.floor(instantTP) + " M/s";
+            document.getElementById('totalPointsKpi').innerText = (totalProcessedPoints / 1000).toFixed(1) + "B";
+            lastThroughputUpdate = now;
+            throughputCounter = 0;
+        }
+        // Dynamic RMSE based on prediction divergence
+        if(dataPoints.length > 8) {
+            let lastActual = dataPoints[dataPoints.length-1];
+            let preds = mlEnsembleForecast(dataPoints);
+            let errorVal = Math.abs(preds[0] - lastActual) * 0.68 + Math.random() * 0.35;
+            let rmse = (0.92 + errorVal * 0.25).toFixed(2);
+            document.getElementById('errorKpi').innerText = rmse;
+            let trendErr = document.getElementById('errorTrend');
+            if(parseFloat(rmse) < 1.45) trendErr.innerHTML = '✅ AI converging'; else trendErr.innerHTML = '⚡ retraining needed';
+        } else {
+            document.getElementById('errorKpi').innerText = '1.32';
+        }
+        // update f1 score simulation
+        let f1 = (0.92 + Math.sin(Date.now()/55000)*0.03).toFixed(3);
+        document.getElementById('f1Score').innerText = f1;
+    }
+    
+    // -------------- STREAM TABLE with ML scoring --------------
+    let streamBuffer = [];
+    function addMLStreamEvent(value, isAnomaly, predictions) {
+        let now = new Date();
+        let timeStr = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12: false });
+        let predDelta = predictions.length > 0 ? (predictions[0] - value).toFixed(2) : "0.00";
+        // compute dynamic anomaly score based on recent history
+        let histMean = dataPoints.slice(-15).reduce((a,b)=>a+b,0)/(Math.min(dataPoints.length,15)||1);
+        let histStd = Math.sqrt(dataPoints.slice(-15).map(v=>Math.pow(v-histMean,2)).reduce((a,b)=>a+b,0)/(Math.min(dataPoints.length,15)||1));
+        let anomalyScore = computeAnomalyScore(value, histMean, histStd);
+        if(isAnomaly) anomalyScore = Math.min(0.99, anomalyScore + 0.45);
+        let verdict = anomalyScore > 0.78 ? "⚠️ outlier" : (anomalyScore > 0.5 ? "⚠️ suspicious" : "✅ normal");
+        streamBuffer.unshift({ ts: timeStr, val: value, delta: predDelta, score: anomalyScore, verdict, isAnomaly });
+        if(streamBuffer.length > 15) streamBuffer.pop();
+        let tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        for(let ev of streamBuffer) {
+            let row = tbody.insertRow();
+            if(ev.isAnomaly || ev.score > 0.78) row.className = 'alert-row';
+            row.insertCell(0).innerText = ev.ts;
+            row.insertCell(1).innerText = ev.val + "M";
+            row.insertCell(2).innerText = (ev.delta.startsWith('-') ? ev.delta : '+' + ev.delta);
+            row.insertCell(3).innerText = ev.score;
+            row.insertCell(4).innerHTML = ev.verdict;
+            if(ev.score > 0.78) row.cells[3].style.color = "#ff9f6e";
+        }
+    }
+    
+    // ------------------- CHART & CORE LOOP (REAL-TIME ML) -------------------
+    let predictionCache = [48, 49, 50, 51, 52];
+    
+    function refreshMLDashboard() {
+        let { value, isAnomaly } = generateMLDataPoint();
+        dataPoints.push(value);
+        if(dataPoints.length > 42) dataPoints.shift();
+        
+        // ML forecasting using ensemble
+        let freshPredictions = mlEnsembleForecast(dataPoints);
+        predictionCache = freshPredictions;
+        
+        // update UI prediction
+        updateAIPredictionsUI(predictionCache, value, isAnomaly);
+        addMLStreamEvent(value, isAnomaly, predictionCache);
+        document.getElementById('anomalyCount').innerText = anomalyEventsCount;
+        
+        // Chart update: actual line + forecast overlay
+        let actualVals = [...dataPoints];
+        let actualIndices = actualVals.map((_, idx) => idx);
+        let predExtendedLabels = [];
+        let predExtendedVals = [];
+        let lastIdx = actualIndices.length - 1;
+        if(lastIdx >= 0) {
+            for(let i=1; i<=5; i++) {
+                predExtendedLabels.push(lastIdx + i);
+                predExtendedVals.push(predictionCache[i-1]);
+            }
+        }
+        
+        if(chart) {
+            chart.data.datasets[0].data = actualVals;
+            let fullLabels = [...actualIndices];
+            let predDataPadded = new Array(fullLabels.length).fill(null);
+            for(let i=0; i<predExtendedLabels.length; i++) {
+                let idxPos = fullLabels.indexOf(predExtendedLabels[i]);
+                if(idxPos !== -1) predDataPadded[idxPos] = predExtendedVals[i];
+            }
+            chart.data.datasets[1].data = predDataPadded;
+            chart.update('none');
+        } else {
+            let fullLabels = actualIndices;
+            let predPadded = new Array(fullLabels.length).fill(null);
+            for(let i=0; i<predExtendedLabels.length; i++) {
+                let idxIn = fullLabels.indexOf(predExtendedLabels[i]);
+                if(idxIn !== -1) predPadded[idxIn] = predExtendedVals[i];
+            }
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: fullLabels,
+                    datasets: [
+                        { label: '📊 Real-time stream (M events)', data: actualVals, borderColor: '#2dd4bf', backgroundColor: 'rgba(45,212,191,0.05)', tension: 0.2, pointRadius: 2, borderWidth: 2.2, fill: true },
+                        { label: '🧠 AI/ML Forecast (next horizon)', data: predPadded, borderColor: '#f97316', borderDash: [8, 5], borderWidth: 2.5, pointRadius: 3, pointBackgroundColor: '#ffb347', tension: 0.1, fill: false }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { labels: { color: '#cbd5f0', font: { size: 10 } } }, tooltip: { mode: 'index' } },
+                    scales: { y: { grid: { color: '#1e2a44' }, title: { display: true, text: 'Millions of events', color: '#9bb4e0' } }, x: { title: { display: true, text: 'ticks (real-time)', color: '#9bb4e0' } } }
+                }
+            });
+        }
+        updateMLMetrics();
+    }
+    
+    // bootstrap with warm data
+    function bootstrapML() {
+        for(let i=0;i<20;i++) {
+            let { value } = generateMLDataPoint();
+            dataPoints.push(value);
+            totalProcessedPoints += Math.floor(value * 0.95);
+        }
+        let initPred = mlEnsembleForecast(dataPoints);
+        predictionCache = initPred;
+        updateAIPredictionsUI(predictionCache, dataPoints[dataPoints.length-1], false);
+        for(let i=0;i<Math.min(10, dataPoints.length);i++) {
+            let val = dataPoints[i];
+            let fakePred = mlEnsembleForecast(dataPoints.slice(0, i+1));
+            addMLStreamEvent(val, false, fakePred);
+        }
+        refreshMLDashboard();
+        updateMLMetrics();
+    }
+    
+    // start real-time AI inference engine (simulates 1M+ events per tick)
+    let mlInterval = setInterval(() => {
+        refreshMLDashboard();
+        let totalBillions = (totalProcessedPoints / 1000).toFixed(1);
+        document.title = `🧠 AI | ${totalBillions}B events · real-time ML`;
+    }, 740);
+    
+    bootstrapML();
+    
+    window.addEventListener('beforeunload', () => clearInterval(mlInterval));
+</script>
+</body>
+</html>
